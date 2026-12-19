@@ -1,0 +1,33 @@
+[project]
+name = "household-power-consumption-forecasting"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Florin Barbu",email = "bflorin429@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "torch (>=2.16.0,<3.0.0)",
+    "pandas (>=3.1.2,<4.0.0)",
+    "numpy (>=2.5.5,<3.0.0)",
+    "scikit-learn (>=1.10.0,<2.0.0)",
+    "matplotlib (>=3.11.2,<4.0.0)",
+    "seaborn (>=0.13.2,<0.14.0)",
+    "jupyter (>=1.1.1,<2.0.0)",
+    "ipykernel (>=7.4.0,<8.0.0)",
+    "tqdm (>=4.70.2,<5.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "household_power_consumption_forecasting", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "ruff (>=0.17.8,<0.18.0)"
+]
