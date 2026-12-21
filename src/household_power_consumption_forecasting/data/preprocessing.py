@@ -53,14 +53,14 @@ def create_sequences(
     values: np.ndarray,
     lookback: int = 24,
     horizon: int = 1,
+    target_index: int = 0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Generate sliding-window forecasting sequences."""
-
+    """Create feature windows and future values for one target column."""
     X, y = [], []
 
     for i in range(lookback, len(values) - horizon + 1):
         window = values[i - lookback:i]
-        target = values[i:i + horizon]
+        target = values[i:i + horizon, target_index].reshape(horizon, 1)
 
         if not np.isfinite(window).all() or not np.isfinite(target).all():
             continue
@@ -68,4 +68,10 @@ def create_sequences(
         X.append(window)
         y.append(target)
 
-    return np.asarray(X), np.asarray(y)
+    if not X:
+        return (
+            np.empty((0, lookback, values.shape[1]), dtype=values.dtype),
+            np.empty((0, horizon, 1), dtype=values.dtype),
+        )
+
+    return np.stack(X), np.stack(y)
