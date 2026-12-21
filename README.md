@@ -6,21 +6,25 @@ Power Consumption dataset.
 
 ## Experiment overview
 
-The notebook predicts the next hour of `global_active_power` (kW). It compares
-GRU and LSTM recurrent neural networks using two different amounts of past
-hourly data:
+The notebook preserves the one-hour-ahead baseline and adds direct forecasts
+for the next 24 hours of `global_active_power` (kW). Both GRU and LSTM models
+are tested with 24- and 168-hour input histories:
 
 | Model | Input history | Forecast horizon |
 |---|---:|---:|
-| GRU | 24 hours | 1 hour |
-| GRU | 168 hours (7 days) | 1 hour |
-| LSTM | 24 hours | 1 hour |
-| LSTM | 168 hours (7 days) | 1 hour |
+| GRU | 24 hours | 1 hour and 24 hours |
+| GRU | 168 hours (7 days) | 1 hour and 24 hours |
+| LSTM | 24 hours | 1 hour and 24 hours |
+| LSTM | 168 hours (7 days) | 1 hour and 24 hours |
 
 The lookback is the past data supplied to a model; it is not the forecast
 horizon. The notebook reports test MAE and RMSE, plots training and validation
 loss, plots each forecast against actual values, and overlays all four
-forecasts on their shared test timestamps.
+one-hour forecasts on their shared test timestamps. Multi-step results report
+aggregate and per-lead errors and plot a complete 24-hour forecast for each
+architecture and lookback. Aggregate metrics include overlapping rolling
+forecast windows, and different lookbacks have different numbers of test
+forecast origins; the final forecast plots show the same final 24 test hours.
 
 ## Repository contents
 
@@ -110,10 +114,11 @@ settings are:
 | Target | `global_active_power` |
 | Train / validation / test split | 70% / 15% / 15% |
 | Lookback windows | 24 and 168 hours |
-| Forecast horizon | 1 hour |
 | Hidden size | 128 |
 | Recurrent layers | 1 |
 | Dropout | 0.0 |
+| One-step forecast horizon | 1 hour |
+| Multi-step forecast horizon | 24 hours |
 | Training batch size | 256 |
 | Learning rate | 0.001 |
 | Maximum epochs | 50 |
@@ -124,12 +129,12 @@ settings are:
 The scaler is fitted on training data only. The chronological test split is
 used for evaluation, not for gradient updates or early stopping.
 
-## Recorded results
+## Recorded one-hour baseline results
 
-The notebook currently contains the following recorded test metrics. They are
-provided as a reference, not a guarantee of identical values on every
-software/hardware setup; rerun the notebook to generate results for your
-environment.
+The notebook currently contains the following recorded one-hour-ahead baseline
+test metrics. They are provided as a reference, not a guarantee of identical
+values on every software/hardware setup; run the new multi-step cells to
+generate their metrics for your environment.
 
 | Model | Test MAE (kW) | Test RMSE (kW) |
 |---|---:|---:|

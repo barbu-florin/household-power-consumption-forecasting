@@ -12,6 +12,7 @@ model:
     weekly: 168
   horizons:
     one_step: 1
+    next_24_hours: 24
   hidden_size: 128
   num_layers: 1
   dropout: 0.0

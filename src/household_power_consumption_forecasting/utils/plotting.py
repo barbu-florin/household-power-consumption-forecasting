@@ -53,6 +53,61 @@ def plot_actual_vs_predictions(
     return axis
 
 
+def plot_multi_step_forecast(
+    evaluation: _ForecastData,
+    test_split: pd.DataFrame,
+    lookback: int,
+    model_name: str,
+    sample_index: int = -1,
+) -> Axes:
+    """Plot one complete multi-step forecast against its actual timestamps."""
+    targets = np.asarray(evaluation.targets)
+    predictions = np.asarray(evaluation.predictions)
+    if targets.ndim != 2 or targets.shape != predictions.shape:
+        raise ValueError(
+            "multi-step actual and predicted values must have matching "
+            "(samples, horizon) shapes"
+        )
+    if lookback < 0:
+        raise ValueError("lookback must not be negative")
+    if not len(targets):
+        raise ValueError("at least one multi-step forecast is required")
+
+    selected_index = sample_index
+    if selected_index < 0:
+        selected_index += len(targets)
+    if selected_index < 0 or selected_index >= len(targets):
+        raise IndexError("sample_index is outside the available forecasts")
+
+    first_target = lookback + selected_index
+    last_target = first_target + targets.shape[1]
+    if last_target > len(test_split.index):
+        raise ValueError("forecast timestamps do not fit within the test split")
+    timestamps = test_split.index[first_target:last_target]
+
+    _, axis = plt.subplots(figsize=(12, 5))
+    axis.plot(
+        timestamps,
+        targets[selected_index],
+        label="Actual",
+        linewidth=1.5,
+    )
+    axis.plot(
+        timestamps,
+        predictions[selected_index],
+        label="Predicted",
+        linewidth=1.2,
+    )
+    axis.set_title(f"{model_name}: Actual vs Predicted (Next {targets.shape[1]} Hours)")
+    axis.set_xlabel("Time")
+    axis.set_ylabel("Global active power (kW)")
+    axis.legend()
+    axis.grid(True, alpha=0.3)
+    axis.figure.autofmt_xdate()
+    axis.figure.tight_layout()
+    return axis
+
+
 def plot_forecast_comparison(
     forecasts: Mapping[str, tuple[_ForecastData, int]],
     test_split: pd.DataFrame,
