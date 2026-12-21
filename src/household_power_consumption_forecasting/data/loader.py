@@ -20,21 +20,16 @@ def load_raw_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
         na_values=["?"],
         low_memory=False,
     )
+    df.columns = df.columns.str.lower()
 
-    # Parse date and time.
     df["datetime"] = pd.to_datetime(
-        df["Date"] + " " + df["Time"],
+        df["date"] + " " + df["time"],
         format="%d/%m/%Y %H:%M:%S",
         errors="coerce",
     )
 
-    # Remove original date and time columns.
-    df = df.drop(columns=["Date", "Time"])
-
-    # Remove rows with invalid timestamps.
+    df = df.drop(columns=["date", "time"])
     df = df.dropna(subset=["datetime"])
-
-    # Set datetime as index and ensure chronological order.
     df = df.set_index("datetime").sort_index()
 
     return df
