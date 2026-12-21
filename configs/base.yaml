@@ -1,0 +1,29 @@
+seed: 42
+
+data:
+  raw_path: data/raw/household_power_consumption.txt
+  target_column: global_active_power
+  train_fraction: 0.7
+  validation_fraction: 0.15
+
+model:
+  lookbacks:
+    daily: 24
+    weekly: 168
+  horizons:
+    one_step: 1
+  hidden_size: 128
+  num_layers: 1
+  dropout: 0.0
+
+training:
+  batch_size: 256
+  learning_rate: 0.001
+  epochs: 50
+  early_stopping_patience: 7
+
+evaluation:
+  batch_size: 512
+
+plot:
+  window_hours: 168

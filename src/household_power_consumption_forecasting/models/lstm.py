@@ -126,7 +126,7 @@ def train_lstm_model(
     best_state = deepcopy(model.state_dict())
     epochs_without_improvement = 0
 
-    for _ in range(epochs):
+    for epoch in range(1, epochs + 1):
         model.train()
         train_loss_total = 0.0
         for batch_features, batch_targets in train_loader:
@@ -162,10 +162,19 @@ def train_lstm_model(
             best_validation_loss = validation_loss
             best_state = deepcopy(model.state_dict())
             epochs_without_improvement = 0
+            status = "best"
         else:
             epochs_without_improvement += 1
-            if epochs_without_improvement >= patience:
-                break
+            status = f"no improvement ({epochs_without_improvement}/{patience})"
+
+        print(
+            f"LSTM epoch {epoch}/{epochs} - "
+            f"train loss: {train_loss:.6f}, "
+            f"validation loss: {validation_loss:.6f} [{status}]"
+        )
+        if epochs_without_improvement >= patience:
+            print(f"LSTM early stopping at epoch {epoch}")
+            break
 
     model.load_state_dict(best_state)
     model.eval()

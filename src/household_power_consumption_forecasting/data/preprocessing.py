@@ -3,21 +3,11 @@ import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
 
 
-def preprocess_data(
-    df: pd.DataFrame,
-    target_column: str = "global_active_power",
-    max_forward_fill_hours: int = 6,
-) -> pd.DataFrame:
-    """Aggregate hourly and causally fill short gaps in features, not the target."""
+def preprocess_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Resample to hourly means, then forward-fill and backward-fill missing values."""
 
     data_hourly = df.resample("h").mean()
-    feature_columns = [
-        column for column in data_hourly.columns if column != target_column
-    ]
-    if max_forward_fill_hours:
-        data_hourly[feature_columns] = data_hourly[feature_columns].ffill(
-            limit=max_forward_fill_hours
-        )
+    data_hourly = data_hourly.ffill().bfill()
 
     return data_hourly
 
@@ -27,17 +17,25 @@ def split_chronologically(
     train_fraction: float = 0.7,
     validation_fraction: float = 0.15,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Split a time-indexed DataFrame into ordered train, validation, and test sets."""
+    """Split a time-indexed DataFrame chronologically."""
 
     train_end = int(len(df) * train_fraction)
-    validation_end = int(len(df) * (train_fraction + validation_fraction))
+    validation_end = int(
+        len(df) * (train_fraction + validation_fraction)
+    )
+
     train = df.iloc[:train_end].copy()
     validation = df.iloc[train_end:validation_end].copy()
     test = df.iloc[validation_end:].copy()
+
     return train, validation, test
 
 
-def scale_data(train, validation, test):
+def scale_data(
+    train: pd.DataFrame,
+    validation: pd.DataFrame,
+    test: pd.DataFrame,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, MinMaxScaler]:
     """Scale datasets using statistics from training data only."""
 
     scaler = MinMaxScaler()
