@@ -59,6 +59,7 @@ def plot_multi_step_forecast(
     lookback: int,
     model_name: str,
     sample_index: int = -1,
+    forecast_origin_start: int | None = None,
 ) -> Axes:
     """Plot one complete multi-step forecast against its actual timestamps."""
     targets = np.asarray(evaluation.targets)
@@ -70,6 +71,8 @@ def plot_multi_step_forecast(
         )
     if lookback < 0:
         raise ValueError("lookback must not be negative")
+    if forecast_origin_start is not None and forecast_origin_start < 0:
+        raise ValueError("forecast_origin_start must not be negative")
     if not len(targets):
         raise ValueError("at least one multi-step forecast is required")
 
@@ -79,7 +82,9 @@ def plot_multi_step_forecast(
     if selected_index < 0 or selected_index >= len(targets):
         raise IndexError("sample_index is outside the available forecasts")
 
-    first_target = lookback + selected_index
+    first_target = (
+        lookback if forecast_origin_start is None else forecast_origin_start
+    ) + selected_index
     last_target = first_target + targets.shape[1]
     if last_target > len(test_split.index):
         raise ValueError("forecast timestamps do not fit within the test split")
@@ -179,7 +184,7 @@ def plot_forecast_comparison(
             alpha=0.9,
         )
 
-    axis.set_title("Actual vs. Four Forecasts on Shared Test Hours")
+    axis.set_title("Model Forecasts on Shared Test Hours")
     axis.set_xlabel("Time")
     axis.set_ylabel("Global active power (kW)")
     axis.legend()

@@ -6,25 +6,50 @@ Power Consumption dataset.
 
 ## Experiment overview
 
-The notebook preserves the one-hour-ahead baseline and adds direct forecasts
-for the next 24 hours of `global_active_power` (kW). Both GRU and LSTM models
-are tested with 24- and 168-hour input histories:
+The primary notebook experiment predicts the next 24 hourly values of
+`global_active_power` (kW) directly, comparing GRU, LSTM, TCN, and CNN-LSTM
+models with 24- and 168-hour input histories. Persistence and repeat-yesterday
+profile forecasts serve as non-neural baselines:
 
 | Model | Input history | Forecast horizon |
 |---|---:|---:|
-| GRU | 24 hours | 1 hour and 24 hours |
-| GRU | 168 hours (7 days) | 1 hour and 24 hours |
-| LSTM | 24 hours | 1 hour and 24 hours |
-| LSTM | 168 hours (7 days) | 1 hour and 24 hours |
+| GRU, LSTM, TCN, CNN-LSTM | 24 hours | 24 hours |
+| GRU, LSTM, TCN, CNN-LSTM | 168 hours (7 days) | 24 hours |
+| Persistence (last observed value) | N/A | 24 hours |
+| Repeat yesterday's profile | Previous 24 hours | 24 hours |
 
 The lookback is the past data supplied to a model; it is not the forecast
-horizon. The notebook reports test MAE and RMSE, plots training and validation
-loss, plots each forecast against actual values, and overlays all four
-one-hour forecasts on their shared test timestamps. Multi-step results report
-aggregate and per-lead errors and plot a complete 24-hour forecast for each
-architecture and lookback. Aggregate metrics include overlapping rolling
-forecast windows, and different lookbacks have different numbers of test
-forecast origins; the final forecast plots show the same final 24 test hours.
+horizon. All multi-step models and baselines are evaluated on the same test
+forecast origins: the 24-hour-history runs omit the first 144 test windows so
+their forecast origins match the 168-hour-history runs. Both histories are
+scored at 4,998 common origins. The notebook reports aggregate MAE/RMSE and
+MAE by forecast lead, plots training and validation loss, and plots complete
+24-hour forecasts against actual values.
+
+## Recorded direct 24-hour test results
+
+The following values are from the completed notebook run. Lower is better;
+MAE and RMSE are in kW. The baselines repeat the most recently observed value
+or the previous day's 24-hour profile, respectively.
+
+| Model | Input history | MAE (kW) | RMSE (kW) |
+|---|---:|---:|---:|
+| GRU | 24 hours | 0.4461 | 0.5962 |
+| GRU | 168 hours (7 days) | 0.4395 | 0.5832 |
+| LSTM | 24 hours | 0.4510 | 0.5961 |
+| LSTM | 168 hours (7 days) | 0.4416 | 0.5797 |
+| TCN | 24 hours | 0.4612 | 0.6039 |
+| TCN | 168 hours (7 days) | 0.4313 | 0.5832 |
+| CNN-LSTM | 24 hours | 0.4481 | 0.5976 |
+| CNN-LSTM | 168 hours (7 days) | 0.4417 | 0.5940 |
+| Persistence (last value) | N/A | 0.6591 | 0.9198 |
+| Repeat yesterday's profile | Previous 24 hours | 0.4898 | 0.7418 |
+
+In this run, the 168-hour TCN has the lowest MAE and the 168-hour LSTM has the
+lowest RMSE. All eight neural configurations outperform both naïve baselines
+on aggregate MAE and RMSE. These results come from one chronological holdout
+and one seed; they do not establish statistical significance or performance
+on other households.
 
 ## Repository contents
 
@@ -32,9 +57,11 @@ forecast origins; the final forecast plots show the same final 24 test hours.
 configs/base.yaml                         Experiment settings
 data/raw/household_power_consumption.txt  UCI source data
 notebooks/main.ipynb                      End-to-end experiment
+docs/technical_report.docx                 Project methods and results
+docs/household_power_forecasting_presentation.pptx  Project presentation
 src/household_power_consumption_forecasting/
   data/                                   Loading and preprocessing
-  models/                                 GRU and LSTM models and trainers
+  models/                                 GRU, LSTM, TCN, and CNN-LSTM models
   evaluation/                             Test predictions and metrics
   utils/                                  Reproducibility and plotting helpers
 ```
@@ -116,8 +143,9 @@ settings are:
 | Lookback windows | 24 and 168 hours |
 | Hidden size | 128 |
 | Recurrent layers | 1 |
+| TCN levels / kernel size | 6 / 3 |
+| CNN-LSTM kernel size | 3 |
 | Dropout | 0.0 |
-| One-step forecast horizon | 1 hour |
 | Multi-step forecast horizon | 24 hours |
 | Training batch size | 256 |
 | Learning rate | 0.001 |
@@ -128,24 +156,6 @@ settings are:
 
 The scaler is fitted on training data only. The chronological test split is
 used for evaluation, not for gradient updates or early stopping.
-
-## Recorded one-hour baseline results
-
-The notebook currently contains the following recorded one-hour-ahead baseline
-test metrics. They are provided as a reference, not a guarantee of identical
-values on every software/hardware setup; run the new multi-step cells to
-generate their metrics for your environment.
-
-| Model | Test MAE (kW) | Test RMSE (kW) |
-|---|---:|---:|
-| GRU, 24-hour history | 0.3449 | 0.4759 |
-| GRU, 168-hour history | 0.3181 | 0.4663 |
-| LSTM, 24-hour history | 0.3343 | 0.4740 |
-| LSTM, 168-hour history | 0.3346 | 0.4701 |
-
-MAE is the average absolute error. RMSE is the square root of the average
-squared error and penalizes larger errors more heavily. Lower values indicate
-better performance.
 
 ## Dataset citation
 
